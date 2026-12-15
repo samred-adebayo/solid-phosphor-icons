@@ -1,0 +1,23 @@
+packages:
+  - "."
+  - demo
+
+catalogMode: prefer
+
+# Solid packages release in lockstep: bump them together.
+catalog:
+  "@phosphor-icons/core": 2.1.1
+  "@types/node": ^26.6.5
+  typescript: ^7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+  solid-js: ^2.0.3
+  "@solidjs/web": ^2.0.3
+  "@solidjs/vite-plugin": ^3.0.1
+  "@solidjs/testing-library": ^1.0.0-rc.2
+  "@testing-library/jest-dom": ^7.0.0
+  eslint-plugin-solid: ~0.20.0
+  jsdom: ^31.0.0
+
+overrides:
+  vite@*: "catalog:"

@@ -1,0 +1,73 @@
+{
+  "name": "solid-phosphor-icons",
+  "version": "0.1.0",
+  "description": "Phosphor Icons for SolidJS 2: one component per icon, six weights, per-icon imports",
+  "keywords": [
+    "icons",
+    "phosphor",
+    "phosphor-icons",
+    "solid",
+    "solid-js",
+    "solidjs",
+    "svg"
+  ],
+  "license": "MIT",
+  "author": "Samuel Adebayo",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "solid": "./dist/source/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./icons/*": {
+      "types": "./dist/types/icons/*.d.ts",
+      "solid": "./dist/source/icons/*.jsx",
+      "default": "./dist/esm/icons/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.ts",
+    "build": "node scripts/generate.ts && vp build && node scripts/build-dist.ts",
+    "test": "vp test",
+    "ready": "node scripts/generate.ts --check && vp run build && vp check && vp test && vp run demo#test",
+    "dev": "vp run demo#dev",
+    "prepare": "vp config",
+    "prepublishOnly": "vp run ready"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "catalog:",
+    "@solidjs/testing-library": "catalog:",
+    "@solidjs/vite-plugin": "catalog:",
+    "@solidjs/web": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@types/node": "catalog:",
+    "eslint-plugin-solid": "catalog:",
+    "jsdom": "catalog:",
+    "solid-js": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.21.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    }
+  }
+}

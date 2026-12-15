@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  # New Phosphor releases. CI fails on the pull request until icons.json is
+  # regenerated: see "Updating Phosphor" in the README.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: "@phosphor-icons/core"
