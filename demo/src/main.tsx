@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { createSignal, For } from "solid-js";
+import { createStore, For } from "solid-js";
 import { IconContext } from "solid-phosphor-icons";
 import type { Icon, IconWeight } from "solid-phosphor-icons";
 // One import per icon: the dev server loads these six modules and no others.
@@ -23,10 +23,14 @@ const ICONS: [string, Icon][] = [
 ];
 
 function App() {
-  const [weight, setWeight] = createSignal<IconWeight>("regular");
-  const [size, setSize] = createSignal(48);
-  const [color, setColor] = createSignal("#3c402b");
-  const [mirrored, setMirrored] = createSignal(false);
+  // A store, so the icons below the context follow the controls. A plain
+  // object would be read once.
+  const [defaults, setDefaults] = createStore({
+    weight: "regular" as IconWeight,
+    size: 48,
+    color: "#0f9d8a",
+    mirrored: false,
+  });
 
   return (
     <main>
@@ -36,42 +40,62 @@ function App() {
         <label>
           Weight
           <select
-            value={weight()}
-            onChange={(event) => setWeight(event.currentTarget.value as IconWeight)}
+            value={defaults.weight}
+            onChange={(event) => {
+              const weight = event.currentTarget.value as IconWeight;
+              setDefaults((draft) => {
+                draft.weight = weight;
+              });
+            }}
           >
             <For each={WEIGHTS}>{(name) => <option value={name}>{name}</option>}</For>
           </select>
         </label>
         <label>
-          Size {size()}px
+          Size {defaults.size}px
           <input
             type="range"
             min="16"
             max="96"
-            value={size()}
-            onInput={(event) => setSize(Number(event.currentTarget.value))}
+            value={defaults.size}
+            onInput={(event) => {
+              const size = Number(event.currentTarget.value);
+              setDefaults((draft) => {
+                draft.size = size;
+              });
+            }}
           />
         </label>
         <label>
           Color
           <input
             type="color"
-            value={color()}
-            onInput={(event) => setColor(event.currentTarget.value)}
+            value={defaults.color}
+            onInput={(event) => {
+              const color = event.currentTarget.value;
+              setDefaults((draft) => {
+                draft.color = color;
+              });
+            }}
           />
         </label>
         <label>
           <input
             type="checkbox"
-            checked={mirrored()}
-            onChange={(event) => setMirrored(event.currentTarget.checked)}
+            checked={defaults.mirrored}
+            onChange={(event) => {
+              const mirrored = event.currentTarget.checked;
+              setDefaults((draft) => {
+                draft.mirrored = mirrored;
+              });
+            }}
           />
           Mirrored
         </label>
       </form>
 
       <h2>Defaults from IconContext</h2>
-      <IconContext value={{ weight: weight(), size: size(), color: color(), mirrored: mirrored() }}>
+      <IconContext value={defaults}>
         <ul>
           <For each={ICONS}>
             {([name, Component]) => (

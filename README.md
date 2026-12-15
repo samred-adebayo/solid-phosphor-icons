@@ -65,6 +65,22 @@ import { IconContext } from "solid-phosphor-icons";
 
 The value can hold any icon prop, including `<svg>` attributes.
 
+As with any Solid context, a plain object is read once. To change the defaults later, pass a store:
+
+```tsx
+import { createStore } from "solid-js";
+
+const [defaults, setDefaults] = createStore<IconProps>({ weight: "regular" });
+
+<IconContext value={defaults}>
+  <App />
+</IconContext>;
+
+setDefaults((draft) => {
+  draft.weight = "bold";
+});
+```
+
 ### Typing a prop that takes an icon
 
 ```tsx

@@ -11,5 +11,8 @@ import type { IconProps } from "./types.js";
  *   <App />
  * </IconContext>
  * ```
+ *
+ * The value is read as Solid reads any context value: a plain object is fixed,
+ * a store (or an object with getters) keeps the icons up to date.
  */
 export const IconContext = createContext<IconProps>({});

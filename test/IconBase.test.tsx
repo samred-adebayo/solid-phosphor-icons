@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { createSignal, createStore, flush } from "solid-js";
 import { describe, expect, test } from "vite-plus/test";
 
 import { IconBase, IconContext } from "../src/index.js";
@@ -191,6 +191,28 @@ describe("IconContext", () => {
     expect(svg).not.toHaveAttribute("transform");
     expect(svg).toHaveAttribute("class", "from-prop");
     expect(renderedPaths(svg)).toEqual(corePaths("acorn", "thin"));
+  });
+
+  test("a store as the value keeps the defaults reactive", () => {
+    const [defaults, setDefaults] = createStore<IconProps>({ weight: "regular" });
+    const { container } = render(() => (
+      <IconContext value={defaults}>
+        <AcornIcon />
+      </IconContext>
+    ));
+    const svg = svgOf(container);
+
+    setDefaults((draft) => {
+      draft.weight = "duotone";
+      draft.size = 40;
+      draft.mirrored = true;
+    });
+    flush();
+
+    expect(svgOf(container)).toBe(svg);
+    expect(renderedPaths(svg)).toEqual(corePaths("acorn", "duotone"));
+    expect(svg).toHaveAttribute("width", "40");
+    expect(svg).toHaveAttribute("transform", "scale(-1, 1)");
   });
 
   test("passes svg attributes to every icon", () => {
