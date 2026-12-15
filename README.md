@@ -2,7 +2,8 @@
 
 [Phosphor Icons](https://phosphoricons.com) for [SolidJS](https://www.solidjs.com) 2: 1,512 icons in six weights, generated from [`@phosphor-icons/core`](https://github.com/phosphor-icons/core).
 
-- **One import per icon.** `solid-phosphor-icons/icons/horse` loads the horse and nothing else, in the dev server as well as in a build.
+- **Import what you use.** `import { HorseIcon } from "solid-phosphor-icons"`, and a build contains only the icons you imported.
+- **A fast dev server.** A small Vite plugin, or one import path per icon, keeps the dev server from loading all 1,512.
 - **The API of [`@phosphor-icons/react`](https://github.com/phosphor-icons/react).** `weight`, `size`, `color`, `mirrored`, `alt`, and an `IconContext` for defaults.
 - **Reactive.** Changing a prop updates the same `<svg>`.
 - **Works on the server.** The package ships JSX source for the `solid` export condition, so your app's Solid compiler builds it for the client or for server rendering.
@@ -19,12 +20,10 @@ It needs `solid-js` and `@solidjs/web` 2.0 or later. Solid 1 is not supported.
 
 ## Usage
 
-Import each icon from its own path. The path is the icon's name on [phosphoricons.com](https://phosphoricons.com); the export is that name in PascalCase with `Icon` at the end.
+The name of each component is the icon's name on [phosphoricons.com](https://phosphoricons.com) in PascalCase, with `Icon` at the end.
 
 ```tsx
-import { HeartIcon } from "solid-phosphor-icons/icons/heart";
-import { HorseIcon } from "solid-phosphor-icons/icons/horse";
-import { ArrowRightIcon } from "solid-phosphor-icons/icons/arrow-right";
+import { ArrowRightIcon, HeartIcon, HorseIcon } from "solid-phosphor-icons";
 
 function App() {
   return (
@@ -36,6 +35,37 @@ function App() {
   );
 }
 ```
+
+A production build includes only the icons you import.
+
+### Keeping the dev server fast
+
+Vite's dev server serves Solid packages unbundled, so that Solid's compiler can build them for your app. The import above therefore makes the browser request every icon while you develop: about 1,500 requests, 21 MB of JavaScript and roughly a second on each full page load, measured on a page with two icons. Either of these avoids it.
+
+**The Vite plugin.** It rewrites the import above into one import per icon, so the dev server loads only the icons a file uses. Put it before Solid's plugin:
+
+```ts
+// vite.config.ts
+import solid from "@solidjs/vite-plugin";
+import phosphorIcons from "solid-phosphor-icons/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [phosphorIcons(), solid()],
+});
+```
+
+It rewrites named imports and re-exports, in your code and in the packages you use. `import * as icons from "solid-phosphor-icons"` and `import("solid-phosphor-icons")` ask for everything, so they are left as they are.
+
+**One path per icon.** No plugin needed. The path is the icon's name:
+
+```tsx
+import { HeartIcon } from "solid-phosphor-icons/icons/heart";
+import { HorseIcon } from "solid-phosphor-icons/icons/horse";
+import { IconContext } from "solid-phosphor-icons/lib";
+```
+
+`solid-phosphor-icons/lib` has everything that is not an icon: `IconBase`, `IconContext` and the types.
 
 ### Props
 
@@ -118,19 +148,14 @@ const weights: IconWeights = {
 export const SquareIcon: Icon = (props) => <IconBase {...props} weights={weights} />;
 ```
 
-## Why there is no `import { HorseIcon } from "solid-phosphor-icons"`
-
-The package root exports `IconBase`, `IconContext` and the types, and no icons.
-
-Vite's dev server serves Solid packages unbundled, so that Solid's compiler can build them for your app. An import from a file that re-exports every icon makes the browser request every icon: 1,512 modules for one horse. Per-icon paths avoid that, and the demo's tests check it.
-
 ## Renamed icons
 
-Phosphor has renamed 18 icons. The old names still work and are marked deprecated: `solid-phosphor-icons/icons/activity` exports `ActivityIcon`, which is `PulseIcon`. The list is under `aliases` in [icons.json](icons.json).
+Phosphor has renamed 18 icons. The old names still work and are marked deprecated: `ActivityIcon` is `PulseIcon`, and `solid-phosphor-icons/icons/activity` exists too. The list is under `aliases` in [icons.json](icons.json).
 
 ## Differences from `@phosphor-icons/react`
 
-- Icons are imported by path, as above. There is no export of all icons and no separate `/ssr` entry.
+- There is no separate `/ssr` entry: the same imports work on the server.
+- The per-icon path is `solid-phosphor-icons/icons/horse`, not `dist/csr/Horse`.
 - Only the `HorseIcon` names exist. The bare `Horse` names, which React has deprecated, do not.
 - It is Solid: `class` instead of `className`, and `<IconContext value={...}>` as the provider.
 - `mirrored={false}` on an icon overrides `mirrored: true` from the context. In React the context wins.
@@ -152,18 +177,18 @@ vp run ready
 
 | Command            |                                                                          |
 | ------------------ | ------------------------------------------------------------------------ |
-| `vp run generate`  | Writes `src/icons/` and `icons.json` from `@phosphor-icons/core`.        |
+| `vp run generate`  | Writes `src/icons/`, `src/all.ts` and `icons.json` from core.            |
 | `vp run build`     | Generates, then builds `dist/`.                                          |
-| `vp test`          | Tests the base component and a sample of icons in every weight.          |
-| `vp run demo#test` | Checks, against the built package, that one import loads one icon.       |
+| `vp test`          | Tests the base component, the plugin and a sample of icons.              |
+| `vp run demo#test` | Checks, against the built package, that an app loads only its icons.     |
 | `vp run dev`       | Runs the demo app.                                                       |
 | `vp check`         | Format, lint and type checks. Run `vp run build` first on a fresh clone. |
 
-`src/icons/` is generated and not committed. The generator, [scripts/generate.ts](scripts/generate.ts), is plain Node with no dependencies beyond `@phosphor-icons/core`.
+`src/icons/` and `src/all.ts` are generated and not committed. The generator, [scripts/generate.ts](scripts/generate.ts), is plain Node with no dependencies beyond `@phosphor-icons/core`.
 
 ### What is published
 
-`dist/` has three builds of the same modules:
+`dist/` has three builds of the same modules. The entries are the root (everything), `lib` (everything but the icons), `icons/<name>` (one icon) and `vite` (the plugin).
 
 | Directory      | Export condition | Contents                                                        |
 | -------------- | ---------------- | --------------------------------------------------------------- |

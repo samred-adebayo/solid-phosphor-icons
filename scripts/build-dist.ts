@@ -32,6 +32,8 @@ rmSync(join(dist, "types"), { recursive: true, force: true });
 
 let written = 0;
 for (const file of files(src, /\.tsx?$/)) {
+  // The Vite plugin runs in Node, so it has no use for a JSX source build.
+  if (file === join(src, "vite.ts")) continue;
   const { code } = await transformWithOxc(readFileSync(file, "utf8"), file, {
     jsx: "preserve",
     sourcemap: false,
@@ -58,11 +60,27 @@ const manifest = JSON.parse(readFileSync(join(root, "icons.json"), "utf8")) as {
   aliases: Record<string, string>;
 };
 const names = [...manifest.icons, ...Object.keys(manifest.aliases)];
-const missing = names.flatMap((name) =>
-  [`esm/icons/${name}.js`, `source/icons/${name}.jsx`, `types/icons/${name}.d.ts`].filter(
-    (file) => !existsSync(join(dist, file)),
-  ),
-);
+// The compiled build has no all.js: the bundler points index.js straight at the icons.
+const entries = [
+  "esm/index.js",
+  "esm/lib.js",
+  "esm/vite.js",
+  "source/index.js",
+  "source/all.js",
+  "source/lib.js",
+  "types/index.d.ts",
+  "types/all.d.ts",
+  "types/lib.d.ts",
+  "types/vite.d.ts",
+];
+const missing = [
+  ...entries,
+  ...names.flatMap((name) => [
+    `esm/icons/${name}.js`,
+    `source/icons/${name}.jsx`,
+    `types/icons/${name}.d.ts`,
+  ]),
+].filter((file) => !existsSync(join(dist, file)));
 if (missing.length > 0) {
   console.error(
     `dist is missing ${missing.length} files, for example ${missing.slice(0, 5).join(", ")}`,

@@ -31,7 +31,12 @@ export default defineConfig({
     outDir: "dist/esm",
     minify: false,
     lib: {
-      entry: { index: "src/index.ts", ...iconEntries() },
+      entry: {
+        index: "src/index.ts",
+        lib: "src/lib.ts",
+        vite: "src/vite.ts",
+        ...iconEntries(),
+      },
       formats: ["es"],
     },
     rolldownOptions: {
@@ -54,10 +59,10 @@ export default defineConfig({
 
   // fmt, lint and staged cover the whole workspace, demo included.
   fmt: {
-    ignorePatterns: ["**/dist/**", "src/icons/**", "icons.json"],
+    ignorePatterns: ["**/dist/**", "src/icons/**", "src/all.ts", "icons.json"],
   },
   lint: {
-    ignorePatterns: ["**/dist/**", "src/icons/**"],
+    ignorePatterns: ["**/dist/**", "src/icons/**", "src/all.ts"],
     jsPlugins: ["eslint-plugin-solid", { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     settings: solidV2.settings,
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },

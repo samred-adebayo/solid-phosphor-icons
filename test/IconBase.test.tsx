@@ -2,8 +2,8 @@ import { render } from "@solidjs/testing-library";
 import { createSignal, createStore, flush } from "solid-js";
 import { describe, expect, test } from "vite-plus/test";
 
-import { IconBase, IconContext } from "../src/index.js";
-import type { IconProps, IconWeight, IconWeights } from "../src/index.js";
+import { IconBase, IconContext } from "../src/lib.js";
+import type { IconProps, IconWeight, IconWeights } from "../src/lib.js";
 import { AcornIcon } from "../src/icons/acorn.jsx";
 import { corePaths, renderedPaths } from "./core.js";
 
