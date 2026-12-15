@@ -11,8 +11,14 @@
     "solidjs",
     "svg"
   ],
+  "homepage": "https://github.com/samred-adebayo/solid-phosphor-icons#readme",
+  "bugs": "https://github.com/samred-adebayo/solid-phosphor-icons/issues",
   "license": "MIT",
   "author": "Samuel Adebayo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samred-adebayo/solid-phosphor-icons.git"
+  },
   "files": [
     "dist"
   ],
