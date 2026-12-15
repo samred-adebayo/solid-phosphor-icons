@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { IconWeight } from "../src/index.js";
+import type { IconWeight } from "../src/lib.js";
 
 export const WEIGHTS: IconWeight[] = ["thin", "light", "regular", "bold", "fill", "duotone"];
 

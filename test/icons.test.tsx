@@ -6,7 +6,7 @@ import { icons as catalog } from "@phosphor-icons/core";
 import { describe, expect, test } from "vite-plus/test";
 
 import manifest from "../icons.json" with { type: "json" };
-import type { Icon } from "../src/index.js";
+import type { Icon } from "../src/lib.js";
 import { corePaths, coreVersion, renderedPaths, root, WEIGHTS } from "./core.js";
 
 // Loaded on demand, so the sample below compiles only the icons it renders.

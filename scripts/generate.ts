@@ -1,6 +1,6 @@
 // Writes one Solid component per Phosphor icon into src/icons/, from the SVGs
 // and catalog in @phosphor-icons/core. Plain Node, no dependencies of its own:
-//   node scripts/generate.ts          write src/icons/ and icons.json
+//   node scripts/generate.ts          write src/icons/, src/all.ts and icons.json
 //   node scripts/generate.ts --check  fail if icons.json is out of date
 import { createRequire } from "node:module";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,6 +15,7 @@ type Path = Record<string, string>;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "src", "icons");
+const allFile = join(root, "src", "all.ts");
 const manifestFile = join(root, "icons.json");
 
 const corePackageFile = findCorePackageFile();
@@ -156,6 +157,23 @@ const stray = readdirSync(join(coreDir, "assets", "regular")).filter(
 );
 if (stray.length > 0) throw new Error(`SVGs missing from the core catalog: ${stray.join(", ")}`);
 
+// The Vite plugin (src/vite.ts) works out an icon's file from its component
+// name, so every name must follow the rule it uses.
+const fileOf = (pascal: string) =>
+  pascal.replace(/[A-Z]/g, (letter, index: number) => (index ? "-" : "") + letter.toLowerCase());
+const everyName: { name: string; pascal_name: string }[] = [];
+for (const icon of sorted) {
+  everyName.push({ name: icon.name, pascal_name: icon.pascal_name });
+  const alias = aliasOf(icon);
+  if (alias) everyName.push({ name: alias.name, pascal_name: alias.pascal_name });
+}
+const irregular = everyName.filter((entry) => fileOf(entry.pascal_name) !== entry.name);
+if (irregular.length > 0) {
+  throw new Error(
+    `Names the Vite plugin cannot map to a file: ${irregular.map((entry) => entry.pascal_name).join(", ")}`,
+  );
+}
+
 // An old name must not shadow a current icon.
 const clash = sorted.filter((icon) => catalogNames.has(`${aliasOf(icon)?.name}.svg`));
 if (clash.length > 0) {
@@ -186,6 +204,13 @@ if (process.argv.includes("--check")) {
     const alias = aliasOf(icon);
     if (alias) writeFileSync(join(outDir, `${alias.name}.tsx`), aliasSource(icon, alias));
   }
+  const modules = everyName.map((entry) => entry.name);
+  writeFileSync(
+    allFile,
+    [header, ...modules.sort().map((name) => `export * from "./icons/${name}.jsx";`), ``].join(
+      "\n",
+    ),
+  );
   writeFileSync(manifestFile, manifest);
   console.log(
     `Generated ${sorted.length} icons from @phosphor-icons/core@${coreVersion} into src/icons/.`,

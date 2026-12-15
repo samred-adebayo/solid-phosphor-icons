@@ -1,10 +1,4 @@
-export { IconBase } from "./IconBase.jsx";
-export { IconContext } from "./context.js";
-export type {
-  Icon,
-  IconBaseProps,
-  IconProps,
-  IconWeight,
-  IconWeights,
-  PhosphorIcon,
-} from "./types.js";
+// The whole package: every icon (from the generated all.ts) plus the base
+// component, the context and the types.
+export * from "./all.js";
+export * from "./lib.js";

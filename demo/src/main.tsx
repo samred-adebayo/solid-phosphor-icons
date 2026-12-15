@@ -1,14 +1,17 @@
 import { render } from "@solidjs/web";
 import { createStore, For } from "solid-js";
-import { IconContext } from "solid-phosphor-icons";
+// The short import. The package's Vite plugin (see vite.config.ts) turns it
+// into one import per icon, so the dev server loads these six icons only.
+import {
+  ArrowRightIcon,
+  CubeIcon,
+  GearIcon,
+  HeartIcon,
+  HorseIcon,
+  IconContext,
+  SmileyIcon,
+} from "solid-phosphor-icons";
 import type { Icon, IconWeight } from "solid-phosphor-icons";
-// One import per icon: the dev server loads these six modules and no others.
-import { ArrowRightIcon } from "solid-phosphor-icons/icons/arrow-right";
-import { CubeIcon } from "solid-phosphor-icons/icons/cube";
-import { GearIcon } from "solid-phosphor-icons/icons/gear";
-import { HeartIcon } from "solid-phosphor-icons/icons/heart";
-import { HorseIcon } from "solid-phosphor-icons/icons/horse";
-import { SmileyIcon } from "solid-phosphor-icons/icons/smiley";
 
 import "./style.css";
 

@@ -1,6 +1,6 @@
 {
   "name": "solid-phosphor-icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Phosphor Icons for SolidJS 2: one component per icon, six weights, per-icon imports",
   "keywords": [
     "icons",
@@ -30,10 +30,19 @@
       "solid": "./dist/source/index.js",
       "default": "./dist/esm/index.js"
     },
+    "./lib": {
+      "types": "./dist/types/lib.d.ts",
+      "solid": "./dist/source/lib.js",
+      "default": "./dist/esm/lib.js"
+    },
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
       "solid": "./dist/source/icons/*.jsx",
       "default": "./dist/esm/icons/*.js"
+    },
+    "./vite": {
+      "types": "./dist/types/vite.d.ts",
+      "default": "./dist/esm/vite.js"
     },
     "./package.json": "./package.json"
   },

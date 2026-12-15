@@ -34,3 +34,4 @@ dist-ssr
 
 # Generated from @phosphor-icons/core by scripts/generate.ts
 src/icons/
+src/all.ts
